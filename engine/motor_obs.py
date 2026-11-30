@@ -1239,6 +1239,45 @@ class Motor:
         # a gravação; 12 KB no fim).
         self.definir_cena(cena)
 
+        # ── AQUECIMENTO DA CAPTURA ANTES DO MUXER ──
+        # BUG MEDIDO: o primeiro ~1,2s do arquivo é PRETO (YAVG 16) — o WGC
+        # só entrega o primeiro quadro real depois de aquecer, e o muxer
+        # gravava esse aquecimento. Frame a frame no 1.mp4 do usuário:
+        # t=0.0..1.0 YAVG=16.0, t=1.1 YAVG=163.8. Reproduzido no motor:
+        # t=0.0 PRETO, t=0.1 em diante imagem. Fix: abrir a cena, rodar o
+        # render até o PRIMEIRO QUADRO REAL chegar, e só então criar o
+        # output e dar start — o muxer nasce com imagem, não com aquecimento.
+        from pylibobs import _ffi as _ffi_mod
+        _lib = _ffi_mod.get_lib()
+        fonte_ptr = None
+        try:
+            # a fonte principal é a primeira de vídeo da cena
+            itens = list(cena.items())
+            if itens:
+                fonte_ptr = itens[0].source._ptr if hasattr(itens[0], "source") else None
+        except Exception:
+            fonte_ptr = None
+        if fonte_ptr is not None:
+            _t0 = time.monotonic()
+            while time.monotonic() - _t0 < 3.0:
+                # obs_source_get_width devolve 0 enquanto a captura não
+                # entregou o primeiro quadro real (medido: 0 → valor real
+                # no instante do primeiro quadro).
+                try:
+                    if _lib.obs_source_get_width(fonte_ptr) > 0:
+                        logger("motor").info(
+                            "primeiro quadro da captura chegou em %.2fs "
+                            "(muxer começa com imagem, não com preto)",
+                            time.monotonic() - _t0)
+                        break
+                except Exception:
+                    break
+                time.sleep(0.05)
+            else:
+                logger("motor").warning(
+                    "captura não entregou quadro em 3s — gravando assim "
+                    "mesmo (a janela pode não estar sendo desenhada)")
+
         # ── saída ──
         ext = (o.formato or "mp4").lower()
         Path(o.saida).parent.mkdir(parents=True, exist_ok=True)

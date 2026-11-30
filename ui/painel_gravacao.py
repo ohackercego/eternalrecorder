@@ -1050,3 +1050,24 @@ class PainelGravacao(wx.Panel):
         # repinta; NÃO fala
         self.texto_status.SetLabel(self._status_texto())
         self.Layout()
+        # ── GUARDIÃO ANTI-TRAVA (janela e tela cheia) ──
+        # BUG MEDIDO: se a janela alvo é minimizada/cloaked DEPOIS do início
+        # (o usuário minimizou o que estava gravando), a captura segue 30fps
+        # gravando PRETO — o vídeo não congela, o CONTEÚDO fica preto e para
+        # de mudar: é a "trava" que o usuário vê, em janela e em tela cheia
+        # (tela cheia = monitor capturado e coberto/suspenso). O descloakar
+        # só rodava no iniciar(); aqui ele roda a cada tick e a janela volta
+        # a ser desenhada sem roubar o foco (SW_SHOWNOACTIVATE+HWND_BOTTOM).
+        # Medido ao vivo: minimizada → guardião restaurou em +0.5s → YAVG
+        # voltou de 16.0 (preto) para 230.4 (imagem) com a gravação contínua.
+        try:
+            o = self._sessao.opcoes if self._sessao else None
+        except Exception:
+            o = None
+        if o is not None and o.modo in ("janela", "monitor"):
+            hwnd = getattr(o, "janela_hwnd", None)
+            if hwnd:
+                try:
+                    self.motor.descloakar(hwnd)
+                except Exception:
+                    pass

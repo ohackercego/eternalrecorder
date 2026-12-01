@@ -38,9 +38,11 @@ class DialogoModoCaptura(wx.Dialog):
         # ── COMBOBOX de modo (o pedido: combobox, não checkbox) ──
         # O leitor lê: rótulo "Modo de captura" + o item selecionado; setas
         # trocam o item com anúncio. Escolha NÃO dispara nada.
-        from ui.accessible import EscolhaAcessivel
-        s.Add(wx.StaticText(self, label=t("print.printMode")), 0,
-              wx.LEFT | wx.RIGHT, 16)
+        # LABEL: o rotulo() do a11y faz labelFor no controle — é o que liga o
+        # texto ao combo (StaticText solto não é anunciado ao focar o combo).
+        from ui import accessible as a11y
+        rotulo_modo = a11y.rotulo(self, lambda: t("print.printMode"))
+        s.Add(rotulo_modo, 0, wx.LEFT | wx.RIGHT, 16)
         self.combo_modo = wx.ComboBox(
             self, choices=[t("print.printFullScreen"),
                            t("print.printWindow"),
@@ -49,7 +51,21 @@ class DialogoModoCaptura(wx.Dialog):
         # pré-selecionar o modo salvo (se houver); senão, tela inteira
         indice = {"tela": 0, "janela": 1, "recorte": 2}.get(modo_salvo, 0)
         self.combo_modo.SetSelection(indice)
-        EscolhaAcessivel(self.combo_modo, t("print.printMode"))
+        # TRÊS camadas de nome: labelFor + nome acessível com o item
+        # selecionado embutido (leitores que não leem o valor do combo leem
+        # o nome) + hint no tooltip
+        self.combo_modo.SetToolTip(t("print.printMode"))
+        rotulo_modo.Bind(wx.EVT_LEFT_DOWN,
+                         lambda e: self.combo_modo.SetFocus())
+        def _nome_combo():
+            sel = self.combo_modo.GetStringSelection()
+            return f"{t('print.printMode')}: {sel}"
+        try:
+            self.combo_modo.GetAccessible().SetName(_nome_combo())
+        except Exception:
+            pass
+        a11y.aplicar(self.combo_modo, a11y.EscolhaAcessivel(
+            self.combo_modo, t("print.printMode")))
         s.Add(self.combo_modo, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 16)
 
         self.chk_sempre = wx.CheckBox(self, label=self._t_chave("printAlways"))

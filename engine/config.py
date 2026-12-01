@@ -54,6 +54,7 @@ PADRAO: dict[str, Any] = {
     "print_format": "png",   # png | jpg — capturas de tela
     "print_pasta": "",       # vazio = Imagens\Screenshots do Windows
     "print_modo": "",        # tela|janela|recorte = padrão (não perguntar)
+    "iniciar_oculto": True,  # abrir direto na bandeja (capturas em 2º plano)
     "versao": _ler_versao(),
     "shortcuts": {
         "start": "Control+Shift+R",
@@ -100,6 +101,8 @@ def carregar() -> dict[str, Any]:
             cfg["print_pasta"] = cp["geral"]["print_pasta"]
         if "print_modo" in cp["geral"]:
             cfg["print_modo"] = cp["geral"]["print_modo"]
+        if "iniciar_oculto" in cp["geral"]:
+            cfg["iniciar_oculto"] = cp["geral"]["iniciar_oculto"] in ("1", "true", "True")
     if cp.has_section("recording"):
         for chave in ("fps", "videoBitrate", "audioBitrate", "resolution",
                       "micGain", "sysGain", "closeBehavior", "folder"):
@@ -142,6 +145,7 @@ def salvar(cfg: dict[str, Any]) -> None:
     cp["geral"]["print_format"] = str(cfg.get("print_format", "png"))
     cp["geral"]["print_pasta"] = str(cfg.get("print_pasta", ""))
     cp["geral"]["print_modo"] = str(cfg.get("print_modo", ""))
+    cp["geral"]["iniciar_oculto"] = "1" if cfg.get("iniciar_oculto") else "0"
 
     if not cp.has_section("shortcuts"):
         cp.add_section("shortcuts")

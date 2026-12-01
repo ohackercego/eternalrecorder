@@ -550,8 +550,15 @@ class Bandeja(wx.adv.TaskBarIcon):
 def main() -> int:
     app = wx.App(False)
     janela = Janela()
-    janela.Show()
-    janela.p_gravacao.btn_principal.SetFocus()
+    # capturas de tela: o app abre OCULTO (bandeja) — "tirar da tela atual"
+    # (pedido do usuário). Reabrir: Ctrl+Shift+H ou clique no ícone.
+    if "--bandeja" in sys.argv or (janela.cfg or {}).get("iniciar_oculto"):
+        janela.Hide()
+        janela._oculto_no_boot = True
+        _log.info("app iniciado OCULTO na bandeja (--bandeja/iniciar_oculto)")
+    else:
+        janela.Show()
+        janela.p_gravacao.btn_principal.SetFocus()
     app.MainLoop()
     return 0
 

@@ -35,55 +35,21 @@ class DialogoModoCaptura(wx.Dialog):
         rotulo = wx.StaticText(self, label=t("print.printScreen"))
         s.Add(rotulo, 0, wx.ALL, 12)
 
-        # ── COMBOBOX de modo (o pedido: combobox, não checkbox) ──
-        # O leitor lê: rótulo "Modo de captura" + o item selecionado; setas
-        # trocam o item com anúncio. Escolha NÃO dispara nada.
-        # PADRÃO DO PROJETO (o que o NVDA lê no painel de gravação): a11y
-        # rotulo() + aplicar(EscolhaAcessivel). Sem SetName cru por cima
-        # (sobrescrevia o acessível e o leitor perdia o controle).
+        # ── COMBO (dropdown) de modo — MESMO CONTROLE que o painel de
+        # gravação usa e o NVDA FALA provado (wx.Choice + EscolhaAcessivel):
+        # o modo de gravação e o alvo são wx.Choice assim.
         from ui import accessible as a11y
         rotulo_modo = a11y.rotulo(self, lambda: t("print.printMode"))
         s.Add(rotulo_modo, 0, wx.LEFT | wx.RIGHT, 16)
-        self.combo_modo = wx.ComboBox(
+        self.combo_modo = wx.Choice(
             self, choices=[t("print.printFullScreen"),
                            t("print.printWindow"),
-                           t("print.printRegion")],
-            style=wx.CB_DROPDOWN | wx.CB_READONLY)
+                           t("print.printRegion")])
         # pré-selecionar o modo salvo (se houver); senão, tela inteira
         indice = {"tela": 0, "janela": 1, "recorte": 2}.get(modo_salvo, 0)
         self.combo_modo.SetSelection(indice)
-        # A11Y do combo (padrão ListaAcessivel do projeto): nome no childId 0
-        # ("Modo de captura: <seleção>"), childId > 0 = NATIVO — sobrescrever
-        # os filhos faz o leitor anunciar "item de lista não selecionado"
-        # genérico (o erro relatado) e perder a lista.
-        class ComboAcessivel(wx.Accessible):
-            def __init__(self, controle):
-                super().__init__()
-                self._controle = controle
-
-            def GetName(self, childId):
-                if childId == 0:
-                    try:
-                        sel = self._controle.GetStringSelection()
-                        return wx.ACC_OK, (f"{t('print.printMode')}: {sel}")
-                    except Exception:
-                        return wx.ACC_OK, ""
-                return wx.ACC_NOT_IMPLEMENTED, ""
-
-            def GetRole(self, childId):
-                if childId == 0:
-                    return wx.ACC_OK, wx.ROLE_SYSTEM_COMBOBOX
-                return wx.ACC_NOT_IMPLEMENTED, 0
-
-            def GetValue(self, childId):
-                if childId == 0:
-                    try:
-                        return wx.ACC_OK, self._controle.GetStringSelection()
-                    except Exception:
-                        return wx.ACC_OK, ""
-                return wx.ACC_NOT_IMPLEMENTED, ""
-
-        a11y.aplicar(self.combo_modo, ComboAcessivel(self.combo_modo))
+        a11y.aplicar(self.combo_modo, a11y.EscolhaAcessivel(
+            self.combo_modo, t("print.printMode")))
         s.Add(self.combo_modo, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 16)
 
         self.chk_sempre = a11y.caixa(

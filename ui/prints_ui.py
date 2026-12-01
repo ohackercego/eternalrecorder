@@ -159,6 +159,8 @@ class GerenciadorPrints:
             _log.error("diálogo de modo falhou: %s: %s", type(e).__name__, e)
 
     def _mostrar_dialogo_modo(self) -> None:
+        _log.info("_mostrar_dialogo_modo: abrindo diálogo (hwnd_antes=%s)",
+                  getattr(self, "_hwnd_antes", 0))
         from ui.prints_dialogo import DialogoModoCaptura
         # pai = None: com a janela principal como pai, o ShowModal DESPERTA
         # o Eternal minimizado para primeiro plano (o usuário estava em

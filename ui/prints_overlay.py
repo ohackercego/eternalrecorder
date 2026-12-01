@@ -75,6 +75,9 @@ class OverlayRecorte(wx.Frame):
 
         self.SetFocus()
         self.ShowFullScreen(True)
+        _log.info("overlay de recorte FULLSCREEN aberto (%dx%d em %d,%d) — "
+                  "aguardando seleção (mouse ou setas+Enter, Esc cancela)",
+                  w, h, x, y)
 
     # ------------------------------------------------------------ pintura
     def _ao_paint(self, evt):

@@ -38,8 +38,9 @@ class DialogoModoCaptura(wx.Dialog):
         # ── COMBOBOX de modo (o pedido: combobox, não checkbox) ──
         # O leitor lê: rótulo "Modo de captura" + o item selecionado; setas
         # trocam o item com anúncio. Escolha NÃO dispara nada.
-        # LABEL: o rotulo() do a11y faz labelFor no controle — é o que liga o
-        # texto ao combo (StaticText solto não é anunciado ao focar o combo).
+        # PADRÃO DO PROJETO (o que o NVDA lê no painel de gravação): a11y
+        # rotulo() + aplicar(EscolhaAcessivel). Sem SetName cru por cima
+        # (sobrescrevia o acessível e o leitor perdia o controle).
         from ui import accessible as a11y
         rotulo_modo = a11y.rotulo(self, lambda: t("print.printMode"))
         s.Add(rotulo_modo, 0, wx.LEFT | wx.RIGHT, 16)
@@ -51,32 +52,28 @@ class DialogoModoCaptura(wx.Dialog):
         # pré-selecionar o modo salvo (se houver); senão, tela inteira
         indice = {"tela": 0, "janela": 1, "recorte": 2}.get(modo_salvo, 0)
         self.combo_modo.SetSelection(indice)
-        # TRÊS camadas de nome: labelFor + nome acessível com o item
-        # selecionado embutido (leitores que não leem o valor do combo leem
-        # o nome) + hint no tooltip
-        self.combo_modo.SetToolTip(t("print.printMode"))
-        rotulo_modo.Bind(wx.EVT_LEFT_DOWN,
-                         lambda e: self.combo_modo.SetFocus())
-        def _nome_combo():
-            sel = self.combo_modo.GetStringSelection()
-            return f"{t('print.printMode')}: {sel}"
-        try:
-            self.combo_modo.GetAccessible().SetName(_nome_combo())
-        except Exception:
-            pass
-        a11y.aplicar(self.combo_modo, a11y.EscolhaAcessivel(
-            self.combo_modo, t("print.printMode")))
+        # o NOME do combo inclui o item selecionado: leitores que não leem o
+        # valor do combo leem o nome (padrão do StatusAcessivel/CaixaAcessivel)
+        a11y.aplicar(self.combo_modo, a11y.ControleAcessivel(
+            self.combo_modo,
+            lambda: f"{t('print.printMode')}: "
+                    f"{self.combo_modo.GetStringSelection()}",
+            wx.ROLE_SYSTEM_COMBOBOX,
+            lambda: self.combo_modo.GetStringSelection()))
         s.Add(self.combo_modo, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 16)
 
-        self.chk_sempre = wx.CheckBox(self, label=self._t_chave("printAlways"))
-        self.chk_sempre.SetValue(True)       # usuário pediu: salvar como padrão
-        from ui.accessible import CaixaAcessivel
-        CaixaAcessivel(self.chk_sempre, lambda: self._t_chave("printAlways"))
+        self.chk_sempre = a11y.caixa(
+            self, lambda: self._t_chave("printAlways"), valor=True)
         s.Add(self.chk_sempre, 0, wx.ALL, 12)
 
         linha = wx.BoxSizer(wx.HORIZONTAL)
-        self.btn_capturar = wx.Button(self, wx.ID_OK, label=self._t_chave("printCaptureNow"))
-        btn_cancelar = wx.Button(self, wx.ID_CANCEL, label=self._t_chave("screenshotCancelled"))
+        self.btn_capturar = a11y.botao(
+            self, lambda: self._t_chave("printCaptureNow"),
+            lambda e: self._capturar(self._modos()))
+        self.btn_capturar.SetDefault()
+        btn_cancelar = a11y.botao(
+            self, lambda: self._t_chave("screenshotCancelled"),
+            lambda e: self.EndModal(wx.ID_CANCEL))
         linha.Add(self.btn_capturar, 0, wx.RIGHT, 8)
         linha.Add(btn_cancelar, 0)
         s.Add(linha, 0, wx.ALIGN_CENTER | wx.ALL, 10)
@@ -84,18 +81,8 @@ class DialogoModoCaptura(wx.Dialog):
         self.SetSizerAndFit(s)
         self.combo_modo.SetFocus()
 
-        # atalhos locais: Enter captura; Esc fecha (wx.ID_CANCEL nativo)
-        self.btn_capturar.SetDefault()
-        from ui.accessible import BotaoAcessivel
-        BotaoAcessivel(self.btn_capturar,
-                       lambda: self._k("printCaptureNow"))
-        BotaoAcessivel(btn_cancelar,
-                       lambda: self._k("screenshotCancelled"))
-
         # SEM binds de ação no combobox: trocar é só escolha — a ação
         # é SÓ no botão Capturar agora (o erro do radio era este bind)
-        self.btn_capturar.Bind(wx.EVT_BUTTON,
-                               lambda e: self._capturar(self._modos()))
         self.Bind(wx.EVT_CHAR_HOOK, self._char_hook)
 
     def _t_chave(self, chave: str) -> str:

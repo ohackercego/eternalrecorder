@@ -14,6 +14,17 @@ import sys
 from pathlib import Path
 from typing import Any
 
+
+def _ler_versao() -> str:
+    """Lê a versão do VERSION na raiz (fonte única da verdade)."""
+    try:
+        v = (Path(__file__).resolve().parent.parent / "VERSION").read_text(
+            encoding="utf-8").strip()
+        return v or "0.0.0"
+    except Exception:
+        return "0.0.0"
+
+
 def ganho_db(valor) -> float:
     """Converte o valor de ganho salvo em dB numérico.
 
@@ -40,6 +51,7 @@ PADRAO: dict[str, Any] = {
     "closeBehavior": "tray",    # fechar = ir para a bandeja (pedido do usuário)
     "fechar_para_bandeja": True,
     "folder": "",   # vazio = Vídeos do usuário (resolvido na hora na UI)
+    "versao": _ler_versao(),
     "shortcuts": {
         "start": "Control+Shift+R",
         "stop": "Control+Shift+S",

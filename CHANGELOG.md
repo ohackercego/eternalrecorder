@@ -1,5 +1,40 @@
 # Changelog
 
+## 2.6.0 — fim do preto inicial e do congelamento na captura
+
+Dois bugs medidos frame a frame e corrigidos no motor de captura
+(`engine/motor_obs.py` e `ui/painel_gravacao.py`):
+
+### 1. Os primeiros ~1,2 s do arquivo eram PRETO
+
+**Medição** (ffmpeg signalstats YAVG, 16 = preto / 234 = imagem, 7 gravações
+reais do usuário + 2 reproduções no motor): `t=0..1.0` YAVG 16, `t=1.1` imagem.
+**Causa**: o muxer era criado e iniciado antes do Windows Graphics Capture
+entregar o primeiro quadro real (aquecimento do WGC). O libobs gravava o
+"nada" inicial como preto, e isso entrava no arquivo.
+
+**Correção**: o `iniciar()` agora espera o PRIMEIRO QUADRO REAL da fonte
+(`obs_source_get_width > 0`, até 3 s, passo 0,05 s) **antes** de criar o
+output. Pós-fix medido: primeiro quadro em **0,09 s**, YAVG `t=0,0` = 200,5 —
+**zero frames pretos** no início.
+
+### 2. Minimizou a janela? A gravação seguia 30 fps gravando PRETO
+
+**Medição** (notepad minimizado no meio da gravação, `teste_trava.py`): a
+fase minimizada gravou **YAVG 16,0 a 30,2 fps** — o PTS não congela, o
+conteúdo é que vira preto. O descloak (restaurar a janela) rodava só no
+`iniciar()`; quem minimizasse DEPOIS ficava com preto até parar.
+
+**Correção**: guardião no `_ao_tick` — a cada **500 ms** re-verifica e
+re-descloak a janela alvo (`SW_SHOWNOACTIVATE` + `HWND_BOTTOM`, sem roubar o
+foco), nos modos janela e monitor. Medido: restaurou em **+0,5 s**, YAVG
+voltou 16,0 → **230,4** com a gravação contínua.
+
+### Outros
+
+- A **versão exibida na aba Configurações** agora vem do arquivo `VERSION`
+  (era o fallback antigo "2.1.0" — o campo lia uma chave que ninguém gravava).
+
 ## 2.5.0 — captura de janela que funciona (e sem roubar o foco)
 
 O modo **janela** gravava **tela preta** em qualquer janela. Foi o bug mais

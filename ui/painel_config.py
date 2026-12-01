@@ -196,7 +196,7 @@ class PainelConfiguracoes(wx.Panel):
         linha_v.Add(a11y.rotulo(self, lambda: t("settings.version")), 0,
                     wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
         self.texto_versao = wx.StaticText(self,
-                                          label=self.cfg.get("version", "2.1.0"))
+                                          label=self.cfg.get("versao", "2.1.0"))
         linha_v.Add(self.texto_versao, 1)
         s.Add(linha_v, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 

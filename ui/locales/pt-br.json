@@ -367,5 +367,25 @@
     "sessaoSemCena": "sessão sem cena",
     "janelaNaoSelecionada": "janela não selecionada",
     "motorIndisponivel": "motor indisponível: {motivo}"
+  },
+  "print": {
+    "printScreen": "Captura de tela",
+    "printFullScreen": "Capturar tela inteira",
+    "printWindow": "Capturar janela ativa",
+    "printRegion": "Capturar recorte da tela",
+    "printRegionInstructions": "Captura de recorte da tela. Mova o mouse ou use as setas, pressione Enter para fixar o primeiro canto, pressione Enter de novo para fixar o segundo. Escape cancela.",
+    "firstCornerFixed": "Primeiro canto fixado. Mova e pressione Enter para finalizar.",
+    "screenshotSaved": "Captura salva",
+    "screenshotCancelled": "Captura cancelada",
+    "screenshotFailed": "Falha na captura",
+    "printSettings": "Capturas de tela",
+    "printHotkeyFull": "Atalho de captura da tela inteira",
+    "printHotkeyWindow": "Atalho de captura da janela ativa",
+    "printHotkeyRegion": "Atalho de captura de recorte",
+    "printFormat": "Formato das capturas",
+    "printFolder": "Pasta das capturas",
+    "printFolderHint": "As capturas são salvas na pasta Imagens do Windows, em Screenshots",
+    "printAlways": "Usar sempre este modo (não perguntar de novo)",
+    "printCaptureNow": "Capturar agora"
   }
 }

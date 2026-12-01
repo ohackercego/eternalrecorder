@@ -193,6 +193,26 @@ class Janela(wx.Frame):
             "menu": self._mostrar_menu_bandeja,
             "reabrir": self.reabrir_da_bandeja,
         }
+        # ── CAPTURAS DE TELA (tela inteira / janela / recorte) ──
+        # atalhos globais de verdade: funcionam em QUALQUER app (RegisterHotKey
+        # + EVT_HOTKEY, o mesmo canal de gravar/parar). Padrões:
+        #   Control+Shift+PrintScreen = tela inteira
+        #   Control+Shift+W           = janela ativa
+        #   Control+Shift+X           = recorte (overlay guiado por fala)
+        # config: [shortcuts] printFull/printWindow/printRegion
+        from ui.prints_ui import GerenciadorPrints
+        try:
+            self._prints = GerenciadorPrints(self, self.speech.falar)
+            self._acoes_atalho.update(self._prints.acoes())
+            # NÃO instalar hook LL de PrintScreen: 3 travamentos do teclado
+            # do usuário medidos (o hook LL desta máquina/construção congela
+            # o input do sistema). Os atalhos Ctrl+Shift+PrintScreen/W/X
+            # (RegisterHotKey) são o caminho SEGURO e já funcionam. A tecla
+            # PrintScreen SOZINHA continua sendo do Windows (Snipping Tool).
+        except Exception as e:
+            _log.error("prints: gerenciador não criou (%s: %s)",
+                       type(e).__name__, e)
+            self._prints = None
 
         # ── tabela de aceleradores da JANELA ──
         # só as teclas de cena nuas: acelerador local não serve para ação de

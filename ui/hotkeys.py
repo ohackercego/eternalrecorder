@@ -82,6 +82,9 @@ ACOES = {
     "toggleWindow": _ID_BASE + 5,
     "menu": _ID_BASE + 100,
     "reabrir": _ID_BASE + 101,
+    "printFull": _ID_BASE + 110,
+    "printWindow": _ID_BASE + 111,
+    "printRegion": _ID_BASE + 112,
 }
 
 # Cenas: ids _ID_BASE+10 .. +19 (Ctrl+1..0)

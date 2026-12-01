@@ -367,5 +367,25 @@
     "sessaoSemCena": "session without scene",
     "janelaNaoSelecionada": "window not selected",
     "motorIndisponivel": "engine unavailable: {motivo}"
+  },
+  "print": {
+    "printScreen": "Print screen",
+    "printFullScreen": "Capture full screen",
+    "printWindow": "Capture active window",
+    "printRegion": "Capture screen region",
+    "printRegionInstructions": "Screen region capture. Move the mouse or use arrow keys, press Enter to fix the first corner, press Enter again to fix the second corner. Escape cancels.",
+    "firstCornerFixed": "First corner fixed. Move and press Enter to finish.",
+    "screenshotSaved": "Screenshot saved",
+    "screenshotCancelled": "Screenshot cancelled",
+    "screenshotFailed": "Screenshot failed",
+    "printSettings": "Screenshots",
+    "printHotkeyFull": "Full screen capture shortcut",
+    "printHotkeyWindow": "Active window capture shortcut",
+    "printHotkeyRegion": "Region capture shortcut",
+    "printFormat": "Screenshot format",
+    "printFolder": "Screenshots folder",
+    "printFolderHint": "Screenshots are saved in the Windows Pictures folder, in Screenshots",
+    "printAlways": "Always use this mode",
+    "printCaptureNow": "Capture now"
   }
 }

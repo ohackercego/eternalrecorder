@@ -141,6 +141,9 @@ class PainelConfiguracoes(wx.Panel):
             ("mute", t("settings.shortcutMute")),
             ("toggleAudio", t("settings.shortcutToggleAudio")),
             ("toggleWindow", t("settings.shortcutToggleWindow")),
+            ("printFull", t("print.printHotkeyFull")),
+            ("printWindow", t("print.printHotkeyWindow")),
+            ("printRegion", t("print.printHotkeyRegion")),
         ):
             linha_a = wx.BoxSizer(wx.HORIZONTAL)
             linha_a.Add(a11y.rotulo(caixa_a, lambda r=rotulo: r), 1,
@@ -155,6 +158,26 @@ class PainelConfiguracoes(wx.Panel):
             linha_a.Add(btn, 0)
             box_a.Add(linha_a, 0, wx.EXPAND | wx.ALL, 6)
         s.Add(box_a, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
+
+        # ── capturas de tela (formato) ──
+        caixa_p = wx.StaticBox(self, -1, t("print.printSettings"))
+        box_p = wx.StaticBoxSizer(caixa_p, wx.VERTICAL)
+        linha_pf = wx.BoxSizer(wx.HORIZONTAL)
+        linha_pf.Add(a11y.rotulo(caixa_p, lambda: t("print.printFormat")), 1,
+                    wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
+        self.escolha_print_formato = wx.Choice(caixa_p, choices=["PNG", "JPG"])
+        formato_atual = (self.cfg.get("print_format") or "png").lower()
+        self.escolha_print_formato.SetSelection(
+            1 if formato_atual.startswith("jpg") else 0)
+        self.escolha_print_formato.Bind(
+            wx.EVT_CHOICE,
+            lambda e: self._salvar_print_formato(
+                "jpg" if self.escolha_print_formato.GetSelection() == 1 else "png"))
+        a11y.aplicar(self.escolha_print_formato, a11y.EscolhaAcessivel(
+            self.escolha_print_formato, t("print.printFormat")))
+        linha_pf.Add(self.escolha_print_formato, 0)
+        box_p.Add(linha_pf, 0, wx.EXPAND | wx.ALL, 6)
+        s.Add(box_p, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
 
         # ── idioma ──
         linha_i = wx.BoxSizer(wx.HORIZONTAL)
@@ -206,6 +229,14 @@ class PainelConfiguracoes(wx.Panel):
         s.Add(self.btn_salvar, 0, wx.EXPAND | wx.ALL, 10)
 
         self.SetSizer(s)
+
+    def _salvar_print_formato(self, formato: str) -> None:
+        """Grava o formato das capturas e fala a confirmação."""
+        from engine.config import salvar as salvar_cfg
+        self.cfg["print_format"] = formato
+        salvar_cfg(self.cfg)
+        self.speech.falar(
+            f"{t('print.printFormat')}: {formato.upper()}", interrupt=True)
 
     # ------------------------------------------------------------------ helpers
     def _linha(self, pai, grade, rotulo: str, opcoes: list[str],

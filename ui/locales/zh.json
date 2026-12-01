@@ -367,5 +367,25 @@
     "sessaoSemCena": "session without scene",
     "janelaNaoSelecionada": "window not selected",
     "motorIndisponivel": "engine unavailable: {motivo}"
+  },
+  "print": {
+    "printScreen": "屏幕截图",
+    "printFullScreen": "截取全屏",
+    "printWindow": "截取活动窗口",
+    "printRegion": "截取区域",
+    "printRegionInstructions": "区域截图。移动鼠标或方向键，回车固定第一个角，再按回车固定第二个。Esc取消。",
+    "firstCornerFixed": "第一个角已固定。移动并按回车完成。",
+    "screenshotSaved": "截图已保存",
+    "screenshotCancelled": "已取消",
+    "screenshotFailed": "截图失败",
+    "printSettings": "屏幕截图",
+    "printHotkeyFull": "全屏快捷键",
+    "printHotkeyWindow": "窗口快捷键",
+    "printHotkeyRegion": "区域快捷键",
+    "printFormat": "格式",
+    "printFolder": "截图文件夹",
+    "printFolderHint": "保存在 Windows 图片\\Screenshots",
+    "printAlways": "始终使用此模式",
+    "printCaptureNow": "立即截图"
   }
 }

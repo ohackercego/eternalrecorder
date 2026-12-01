@@ -367,5 +367,25 @@
     "sessaoSemCena": "session without scene",
     "janelaNaoSelecionada": "window not selected",
     "motorIndisponivel": "engine unavailable: {motivo}"
+  },
+  "print": {
+    "printScreen": "لقطة شاشة",
+    "printFullScreen": "التقاط الشاشة كاملة",
+    "printWindow": "التقاط النافذة النشطة",
+    "printRegion": "التقاط منطقة",
+    "printRegionInstructions": "التقاط منطقة. حرّك الفأرة أو الأسهم، Enter لتثبيت الزاوية الأولى، Enter مرة أخرى للثانية. Esc للإلغاء.",
+    "firstCornerFixed": "تم تثبيت الزاوية الأولى. حرّك واضغط Enter للإنهاء.",
+    "screenshotSaved": "تم حفظ اللقطة",
+    "screenshotCancelled": "أُلغيت",
+    "screenshotFailed": "فشل الالتقاط",
+    "printSettings": "لقطات الشاشة",
+    "printHotkeyFull": "مفتاح الشاشة كاملة",
+    "printHotkeyWindow": "مفتاح النافذة النشطة",
+    "printHotkeyRegion": "مفتاح المنطقة",
+    "printFormat": "الصيغة",
+    "printFolder": "مجلد اللقطات",
+    "printFolderHint": "تُحفظ في مجلد الصور\\Screenshots",
+    "printAlways": "استخدام هذا الوضع دائمًا",
+    "printCaptureNow": "التقاط الآن"
   }
 }

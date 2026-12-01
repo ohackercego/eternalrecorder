@@ -367,5 +367,25 @@
     "sessaoSemCena": "session without scene",
     "janelaNaoSelecionada": "window not selected",
     "motorIndisponivel": "engine unavailable: {motivo}"
+  },
+  "print": {
+    "printScreen": "スクリーンショット",
+    "printFullScreen": "全画面をキャプチャ",
+    "printWindow": "アクティブウィンドウをキャプチャ",
+    "printRegion": "範囲をキャプチャ",
+    "printRegionInstructions": "範囲選択。マウスか矢印キーで移動、Enterで最初の角を固定、もう一度Enterで2つ目。Escで中止。",
+    "firstCornerFixed": "最初の角を固定しました。移動してEnterで確定。",
+    "screenshotSaved": "保存しました",
+    "screenshotCancelled": "中止しました",
+    "screenshotFailed": "キャプチャ失敗",
+    "printSettings": "スクリーンショット",
+    "printHotkeyFull": "全画面のショートカット",
+    "printHotkeyWindow": "ウィンドウのショートカット",
+    "printHotkeyRegion": "範囲のショートカット",
+    "printFormat": "形式",
+    "printFolder": "保存フォルダ",
+    "printFolderHint": "ピクチャ\\Screenshots に保存されます",
+    "printAlways": "常にこのモードを使用",
+    "printCaptureNow": "今すぐキャプチャ"
   }
 }

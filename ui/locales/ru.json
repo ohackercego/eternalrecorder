@@ -367,5 +367,25 @@
     "sessaoSemCena": "session without scene",
     "janelaNaoSelecionada": "window not selected",
     "motorIndisponivel": "engine unavailable: {motivo}"
+  },
+  "print": {
+    "printScreen": "Снимок экрана",
+    "printFullScreen": "Снять весь экран",
+    "printWindow": "Снять активное окно",
+    "printRegion": "Выделить область",
+    "printRegionInstructions": "Область экрана. Двигайте мышь или стрелки, Enter — первый угол, Enter ещё раз — второй. Escape отменяет.",
+    "firstCornerFixed": "Первый угол зафиксирован. Двигайте и нажмите Enter.",
+    "screenshotSaved": "Снимок сохранён",
+    "screenshotCancelled": "Отменено",
+    "screenshotFailed": "Ошибка снимка",
+    "printSettings": "Снимки экрана",
+    "printHotkeyFull": "Сочетание: весь экран",
+    "printHotkeyWindow": "Сочетание: активное окно",
+    "printHotkeyRegion": "Сочетание: область",
+    "printFormat": "Формат снимков",
+    "printFolder": "Папка снимков",
+    "printFolderHint": "Снимки сохраняются в Изображения\\Screenshots",
+    "printAlways": "Всегда использовать этот режим",
+    "printCaptureNow": "Снять сейчас"
   }
 }

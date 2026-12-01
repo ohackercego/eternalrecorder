@@ -367,5 +367,25 @@
     "sessaoSemCena": "session without scene",
     "janelaNaoSelecionada": "window not selected",
     "motorIndisponivel": "engine unavailable: {motivo}"
+  },
+  "print": {
+    "printScreen": "Schermata",
+    "printFullScreen": "Cattura schermo intero",
+    "printWindow": "Cattura finestra attiva",
+    "printRegion": "Cattura ritaglio",
+    "printRegionInstructions": "Ritaglio. Muovi il mouse o le frecce, Invio fissa il primo angolo, Invio di nuovo il secondo. Esc annulla.",
+    "firstCornerFixed": "Primo angolo fissato. Muovi e premi Invio per completare.",
+    "screenshotSaved": "Schermata salvata",
+    "screenshotCancelled": "Annullata",
+    "screenshotFailed": "Errore nella cattura",
+    "printSettings": "Schermate",
+    "printHotkeyFull": "Scorciatoia schermo intero",
+    "printHotkeyWindow": "Scorciatoia finestra attiva",
+    "printHotkeyRegion": "Scorciatoia ritaglio",
+    "printFormat": "Formato",
+    "printFolder": "Cartella delle schermate",
+    "printFolderHint": "Le schermate vanno in Immagini\\Screenshots di Windows",
+    "printAlways": "Usa sempre questa modalità",
+    "printCaptureNow": "Cattura ora"
   }
 }

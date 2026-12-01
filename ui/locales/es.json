@@ -367,5 +367,25 @@
     "sessaoSemCena": "session without scene",
     "janelaNaoSelecionada": "window not selected",
     "motorIndisponivel": "engine unavailable: {motivo}"
+  },
+  "print": {
+    "printScreen": "Captura de pantalla",
+    "printFullScreen": "Capturar pantalla completa",
+    "printWindow": "Capturar ventana activa",
+    "printRegion": "Capturar recorte de pantalla",
+    "printRegionInstructions": "Captura de recorte. Mueva el ratón o use las flechas, presione Enter para fijar la primera esquina, Enter otra vez para la segunda. Escape cancela.",
+    "firstCornerFixed": "Primera esquina fijada. Mueva y presione Enter para terminar.",
+    "screenshotSaved": "Captura guardada",
+    "screenshotCancelled": "Captura cancelada",
+    "screenshotFailed": "Error en la captura",
+    "printSettings": "Capturas de pantalla",
+    "printHotkeyFull": "Atajo de captura de pantalla completa",
+    "printHotkeyWindow": "Atajo de captura de ventana activa",
+    "printHotkeyRegion": "Atajo de captura de recorte",
+    "printFormat": "Formato de las capturas",
+    "printFolder": "Carpeta de capturas",
+    "printFolderHint": "Las capturas se guardan en la carpeta Imágenes de Windows, en Screenshots",
+    "printAlways": "Usar siempre este modo",
+    "printCaptureNow": "Capturar ahora"
   }
 }

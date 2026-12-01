@@ -367,5 +367,25 @@
     "sessaoSemCena": "session without scene",
     "janelaNaoSelecionada": "window not selected",
     "motorIndisponivel": "engine unavailable: {motivo}"
+  },
+  "print": {
+    "printScreen": "स्क्रीनशॉट",
+    "printFullScreen": "पूरी स्क्रीन कैप्चर करें",
+    "printWindow": "सक्रिय विंडो कैप्चर करें",
+    "printRegion": "क्षेत्र कैप्चर करें",
+    "printRegionInstructions": "क्षेत्र चयन। माउस या तीर कुंजी चलाएँ, Enter पहला कोना, फिर Enter दूसरा। Esc रद्द।",
+    "firstCornerFixed": "पहला कोना तय। हिलाएँ और Enter दबाएँ।",
+    "screenshotSaved": "स्क्रीनशॉट सहेजा गया",
+    "screenshotCancelled": "रद्द",
+    "screenshotFailed": "कैप्चर विफल",
+    "printSettings": "स्क्रीनशॉट",
+    "printHotkeyFull": "फुल स्क्रीन शॉर्टकट",
+    "printHotkeyWindow": "विंडो शॉर्टकट",
+    "printHotkeyRegion": "क्षेत्र शॉर्टकट",
+    "printFormat": "प्रारूप",
+    "printFolder": "स्क्रीनशॉट फ़ोल्डर",
+    "printFolderHint": "पिक्चर\\Screenshots में सहेजे जाते हैं",
+    "printAlways": "हमेशा यह मोड उपयोग करें",
+    "printCaptureNow": "अभी कैप्चर करें"
   }
 }

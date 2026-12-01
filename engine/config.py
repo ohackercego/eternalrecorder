@@ -51,6 +51,9 @@ PADRAO: dict[str, Any] = {
     "closeBehavior": "tray",    # fechar = ir para a bandeja (pedido do usuário)
     "fechar_para_bandeja": True,
     "folder": "",   # vazio = Vídeos do usuário (resolvido na hora na UI)
+    "print_format": "png",   # png | jpg — capturas de tela
+    "print_pasta": "",       # vazio = Imagens\Screenshots do Windows
+    "print_modo": "",        # tela|janela|recorte = padrão (não perguntar)
     "versao": _ler_versao(),
     "shortcuts": {
         "start": "Control+Shift+R",
@@ -59,6 +62,9 @@ PADRAO: dict[str, Any] = {
         "mute": "Control+Shift+M",
         "toggleAudio": "Control+Shift+A",
         "toggleWindow": "Control+Shift+H",
+        "printFull": "Control+Shift+PrintScreen",
+        "printWindow": "Control+Shift+W",
+        "printRegion": "Control+Shift+X",
     },
     "rtmp": [],
     "scenes": [],
@@ -87,6 +93,13 @@ def carregar() -> dict[str, Any]:
     if cp.has_section("geral"):
         if "idioma" in cp["geral"]:
             cfg["idioma"] = cp["geral"]["idioma"]
+        # A11Y/prints: pasta e formato das capturas de tela
+        if "print_format" in cp["geral"]:
+            cfg["print_format"] = cp["geral"]["print_format"]
+        if "print_pasta" in cp["geral"]:
+            cfg["print_pasta"] = cp["geral"]["print_pasta"]
+        if "print_modo" in cp["geral"]:
+            cfg["print_modo"] = cp["geral"]["print_modo"]
     if cp.has_section("recording"):
         for chave in ("fps", "videoBitrate", "audioBitrate", "resolution",
                       "micGain", "sysGain", "closeBehavior", "folder"):
@@ -126,6 +139,9 @@ def salvar(cfg: dict[str, Any]) -> None:
     if not cp.has_section("geral"):
         cp.add_section("geral")
     cp["geral"]["idioma"] = str(cfg.get("idioma", "auto"))
+    cp["geral"]["print_format"] = str(cfg.get("print_format", "png"))
+    cp["geral"]["print_pasta"] = str(cfg.get("print_pasta", ""))
+    cp["geral"]["print_modo"] = str(cfg.get("print_modo", ""))
 
     if not cp.has_section("shortcuts"):
         cp.add_section("shortcuts")

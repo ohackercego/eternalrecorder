@@ -1623,6 +1623,26 @@ class Motor:
         except Exception:
             return 0
 
+    def output_vivo(self, sessao: Sessao) -> bool:
+        """O output do libobs ainda está ATIVO?
+
+        O libobs para o output SOZINHO quando a fonte morre (secure desktop
+        de UAC/Win+L, troca de driver de vídeo, jogo fullscreen exclusivo que
+        derruba o encoder, disco cheio) e NÃO levanta exceção — o muxer
+        simplesmente fecha o arquivo e o app seguia "Gravando" com o
+        cronômetro andando. Este é o "travamento" relatado em TELA CHEIA.
+        `obs_output_active()` é a prova: False = a gravação acabou.
+        """
+        try:
+            from pylibobs import _ffi
+            lib = _ffi.get_lib()
+            ptr = getattr(sessao.saida, "_ptr", None)
+            if ptr is None:
+                return False
+            return bool(lib.obs_output_active(ptr))
+        except Exception:
+            return True      # incerto: assume vivo para não abortar sem prova
+
     def obter_perdidos(self, sessao: Sessao) -> int:
         """Quadros descartados — antes eu devolvia 0 fixo."""
         try:

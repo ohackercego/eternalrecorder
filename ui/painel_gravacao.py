@@ -751,6 +751,13 @@ class PainelGravacao(wx.Panel):
             return
 
         self._saida = opcoes.saida
+        # base para o vigia do tick detectar troca de resolução do monitor
+        try:
+            import ctypes as _ct
+            _u = _ct.windll.user32
+            self._res_tela = (_u.GetSystemMetrics(0), _u.GetSystemMetrics(1))
+        except Exception:
+            pass
         _log.info("opções: modo=%s audio=%s formato=%s ganho_mic=%s "
                   "ganho_sys=%s saida=%s", opcoes.modo, opcoes.audio,
                   opcoes.formato, opcoes.ganho_mic_db, opcoes.ganho_sys_db,
@@ -1022,16 +1029,28 @@ class PainelGravacao(wx.Panel):
             tones.erro()
             self.speech.falar(f"Erro ao finalizar. {res['erro']}", interrupt=True)
         else:
-            self.texto_dica.SetLabel(
-                f"Salvo: {caminho} — {res.get('frames', 0)} frames, "
-                f"{st.get('perdidos', 0)} perdidos, {st.get('encoder', '?')}")
+            interrompida = getattr(self, "_morte_detectada", False)
+            self._morte_detectada = False
+            if interrompida:
+                self.texto_dica.SetLabel(
+                    f"Captura interrompida pelo sistema — trecho salvo: "
+                    f"{caminho} — {res.get('frames', 0)} frames")
+            else:
+                self.texto_dica.SetLabel(
+                    f"Salvo: {caminho} — {res.get('frames', 0)} frames, "
+                    f"{st.get('perdidos', 0)} perdidos, {st.get('encoder', '?')}")
             # som de "salvo" DEPOIS do tom de fim: são dois eventos diferentes
             # — a gravação parou e o arquivo foi escrito no disco. Quem não vê
             # a tela precisa saber que pode ir embora com o arquivo pronto.
             tones.salvo()
-            self.speech.falar(
-                f"Gravação salva. {res.get('frames', 0)} quadros.",
-                interrupt=True)
+            if interrompida:
+                self.speech.falar(
+                    f"Captura interrompida. Trecho salvo com "
+                    f"{res.get('frames', 0)} quadros.", interrupt=True)
+            else:
+                self.speech.falar(
+                    f"Gravação salva. {res.get('frames', 0)} quadros.",
+                    interrupt=True)
         self.Layout()
 
     def _abrir_pasta(self) -> None:
@@ -1071,3 +1090,49 @@ class PainelGravacao(wx.Panel):
                     self.motor.descloakar(hwnd)
                 except Exception:
                     pass
+        # ── VIGIA DO OUTPUT (crash/travamento em TELA CHEIA e janela) ──
+        # O libobs para o output SOZINHO quando a fonte morre (secure desktop
+        # de UAC/Win+L, driver de vídeo reiniciado, jogo fullscreen exclusivo,
+        # disco cheio) SEM levantar exceção. Antes: a UI continuava
+        # "Gravando" com o cronômetro andando sobre um arquivo JÁ FECHADO —
+        # é exatamente o "travou e ficou gravando nada" do usuário. Agora o
+        # tick confere o estado real e finaliza com aviso falado.
+        # TELA CHEIA: troca de resolução do monitor durante a gravação
+        # (jogo fullscreen, mudança de escala). A captura WGC SOBREVIVE
+        # (prova: teste com ChangeDisplaySettings ao vivo — 0 gaps, muxer
+        # contínuo), mas logamos para diagnóstico do arquivo.
+        if o is not None and o.modo == "monitor":
+            try:
+                import ctypes
+                u = ctypes.windll.user32
+                larg = u.GetSystemMetrics(0)      # SM_CXSCREEN
+                alt = u.GetSystemMetrics(1)       # SM_CYSCREEN
+                atual = (larg, alt)
+                if atual != getattr(self, "_res_tela", atual):
+                    _log.info("resolução do monitor mudou %s -> %s durante a "
+                              "gravação (a captura segue; o enquadramento "
+                              "pode se re-ajustar)",
+                              getattr(self, "_res_tela", "?"), atual)
+                    self._res_tela = atual
+            except Exception:
+                pass
+
+        sessao = self._sessao
+        em_pausa = self.pausado or bool(getattr(sessao, "pausado", False)) \
+            if sessao is not None else self.pausado
+        if sessao is not None and sessao.saida is not None and not em_pausa:
+            try:
+                vivo = self.motor.output_vivo(sessao)
+            except Exception:
+                vivo = True
+            if not vivo:
+                _log.error("output do libobs MORREU no meio da gravação — "
+                           "finalizando a sessão e salvando o arquivo parcial")
+                self._morte_detectada = True
+                self.speech.falar(
+                    "A captura foi interrompida pelo sistema. Salvando o "
+                    "trecho gravado.", interrupt=True)
+                tones.erro()
+                # parar() normal: troca botões, solta a sessão na thread e
+                # ainda roda o remux — o arquivo parcial fica utilizável.
+                self.parar()

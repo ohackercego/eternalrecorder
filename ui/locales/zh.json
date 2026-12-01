@@ -386,6 +386,7 @@
     "printFolder": "截图文件夹",
     "printFolderHint": "保存在 Windows 图片\\Screenshots",
     "printAlways": "始终使用此模式",
-    "printCaptureNow": "立即截图"
+    "printCaptureNow": "立即截图",
+    "printMode": "捕获模式"
   }
 }

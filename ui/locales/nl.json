@@ -386,6 +386,7 @@
     "printFolder": "Screenshots folder",
     "printFolderHint": "Screenshots are saved in the Windows Pictures folder, in Screenshots",
     "printAlways": "Always use this mode",
-    "printCaptureNow": "Capture now"
+    "printCaptureNow": "Capture now",
+    "printMode": "Capture mode"
   }
 }

@@ -386,6 +386,7 @@
     "printFolder": "مجلد اللقطات",
     "printFolderHint": "تُحفظ في مجلد الصور\\Screenshots",
     "printAlways": "استخدام هذا الوضع دائمًا",
-    "printCaptureNow": "التقاط الآن"
+    "printCaptureNow": "التقاط الآن",
+    "printMode": "وضع الالتقاط"
   }
 }

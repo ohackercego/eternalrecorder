@@ -386,6 +386,7 @@
     "printFolder": "स्क्रीनशॉट फ़ोल्डर",
     "printFolderHint": "पिक्चर\\Screenshots में सहेजे जाते हैं",
     "printAlways": "हमेशा यह मोड उपयोग करें",
-    "printCaptureNow": "अभी कैप्चर करें"
+    "printCaptureNow": "अभी कैप्चर करें",
+    "printMode": "कैप्चर मोड"
   }
 }

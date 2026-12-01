@@ -386,6 +386,7 @@
     "printFolder": "Carpeta de capturas",
     "printFolderHint": "Las capturas se guardan en la carpeta Imágenes de Windows, en Screenshots",
     "printAlways": "Usar siempre este modo",
-    "printCaptureNow": "Capturar ahora"
+    "printCaptureNow": "Capturar ahora",
+    "printMode": "Modo de captura"
   }
 }

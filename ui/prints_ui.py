@@ -139,29 +139,47 @@ class GerenciadorPrints:
                        type(e).__name__, e)
 
     def capturar_com_dialogo(self) -> None:
-        """PrintScreen → diálogo acessível de modo (o pedido do usuário).
+        """PrintScreen → SEMPRE abre o diálogo de modo.
 
-        Se já existe modo padrão salvo ("usar sempre este modo" da última
-        vez), captura DIRETO naquele modo. """
-        modo = self._modo_padrao()
-        if modo in ("tela", "janela", "recorte"):
-            {"tela": self.capturar_tela_inteira,
-             "janela": self.capturar_janela_ativa,
-             "recorte": self.capturar_recorte}.get(modo, self.capturar_tela_inteira)()
-            return
-        # diálogo: precisa da main thread
+        O modo padrão salvo ("usar sempre este modo") apenas PRÉ-MARCA o
+        checkbox no diálogo — a captura só acontece quando o usuário aperta
+        Capturar agora (o clique no checkbox/radio não pode capturar, erro
+        já relatado). """
+        # GUARDAR a janela em foco AGORA (antes de o diálogo existir): o
+        # "Capturar janela ativa" do diálogo vai capturar ESTA janela — a
+        # que o usuário estava usando — nunca o próprio diálogo.
+        self._hwnd_antes = _u32.GetForegroundWindow()
+        # SEMPRE via CallAfter — o handler do EVT_HOTKEY roda dentro do
+        # processamento da fila do wx; abrir ShowModal ali dentro trava o
+        # app (loop modal aninhado no despacho do hotkey, medido).
         try:
             import wx
-            if wx.Thread_IsMain():
-                self._mostrar_dialogo_modo()
-            else:
-                wx.CallAfter(self._mostrar_dialogo_modo)
+            wx.CallAfter(self._mostrar_dialogo_modo)
         except Exception as e:
             _log.error("diálogo de modo falhou: %s: %s", type(e).__name__, e)
 
     def _mostrar_dialogo_modo(self) -> None:
         from ui.prints_dialogo import DialogoModoCaptura
-        dlg = DialogoModoCaptura(self.janela, self, self._t, self.falar)
+        # pai = None: com a janela principal como pai, o ShowModal DESPERTA
+        # o Eternal minimizado para primeiro plano (o usuário estava em
+        # outro app — o Eternal roubava a cena inteira). O diálogo vira
+        # janela própria, sem arrastar o pai.
+        dlg = DialogoModoCaptura(None, self, self._t, self.falar,
+                                 modo_salvo=self._modo_padrao())
+        # TRAZER PARA A FRENTE COM FOCO: o atalho foi apertado FORA do app —
+        # um diálogo sem foco é invisível para o usuário cego (o leitor fica
+        # no app antigo e nada anuncia). Aqui o SetForegroundWindow é
+        # LEGÍTIMO: o usuário PEDIU o diálogo com a tecla.
+        try:
+            dlg.Raise()
+            dlg.SetFocus()
+            u32 = ctypes.windll.user32
+            hwnd = int(dlg.GetHandle() or 0)
+            if hwnd:
+                u32.SetForegroundWindow(hwnd)
+        except Exception as e:
+            _log.warning("foco do diálogo falhou: %s: %s",
+                         type(e).__name__, e)
         dlg.ShowModal()
         dlg.Destroy()
 
@@ -193,7 +211,9 @@ class GerenciadorPrints:
         def trabalho():
             try:
                 self.tom("inicio")
-                hwnd = _u32.GetForegroundWindow()
+                # o hwnd ANTES do diálogo (nunca capturar o próprio diálogo)
+                hwnd = getattr(self, "_hwnd_antes", 0) \
+                    or _u32.GetForegroundWindow()
                 if not hwnd:
                     raise ValueError("sem janela em primeiro plano")
                 img = prints.capturar_janela(hwnd)

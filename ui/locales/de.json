@@ -386,6 +386,7 @@
     "printFolder": "Ordner für Fotos",
     "printFolderHint": "Fotos landen in Windows-Bilder\\Screenshots",
     "printAlways": "Diesen Modus immer verwenden",
-    "printCaptureNow": "Jetzt erfassen"
+    "printCaptureNow": "Jetzt erfassen",
+    "printMode": "Aufnahmemodus"
   }
 }

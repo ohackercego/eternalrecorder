@@ -386,6 +386,7 @@
     "printFolder": "Dossier des captures",
     "printFolderHint": "Les captures vont dans Images\\Screenshots de Windows",
     "printAlways": "Toujours ce mode",
-    "printCaptureNow": "Capturer maintenant"
+    "printCaptureNow": "Capturer maintenant",
+    "printMode": "Mode de capture"
   }
 }

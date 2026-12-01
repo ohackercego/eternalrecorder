@@ -386,6 +386,7 @@
     "printFolder": "Pasta das capturas",
     "printFolderHint": "As capturas são salvas na pasta Imagens do Windows, em Screenshots",
     "printAlways": "Usar sempre este modo (não perguntar de novo)",
-    "printCaptureNow": "Capturar agora"
+    "printCaptureNow": "Capturar agora",
+    "printMode": "Modo de captura"
   }
 }

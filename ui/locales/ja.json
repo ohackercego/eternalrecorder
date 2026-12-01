@@ -386,6 +386,7 @@
     "printFolder": "保存フォルダ",
     "printFolderHint": "ピクチャ\\Screenshots に保存されます",
     "printAlways": "常にこのモードを使用",
-    "printCaptureNow": "今すぐキャプチャ"
+    "printCaptureNow": "今すぐキャプチャ",
+    "printMode": "キャプチャモード"
   }
 }

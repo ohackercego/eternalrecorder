@@ -386,6 +386,7 @@
     "printFolder": "Cartella delle schermate",
     "printFolderHint": "Le schermate vanno in Immagini\\Screenshots di Windows",
     "printAlways": "Usa sempre questa modalità",
-    "printCaptureNow": "Cattura ora"
+    "printCaptureNow": "Cattura ora",
+    "printMode": "Modalità di cattura"
   }
 }

@@ -386,6 +386,7 @@
     "printFolder": "Папка снимков",
     "printFolderHint": "Снимки сохраняются в Изображения\\Screenshots",
     "printAlways": "Всегда использовать этот режим",
-    "printCaptureNow": "Снять сейчас"
+    "printCaptureNow": "Снять сейчас",
+    "printMode": "Режим захвата"
   }
 }

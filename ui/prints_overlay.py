@@ -69,7 +69,9 @@ class OverlayRecorte(wx.Frame):
         self.Bind(wx.EVT_MOTION, self._ao_mouse_move)
         self.Bind(wx.EVT_LEFT_UP, self._ao_mouse_up)
         self.Bind(wx.EVT_KEY_DOWN, self._ao_tecla)
-        self.Bind(wx.EVT_ESCAPE, lambda e: self._cancelar())
+        # Esc é tratado dentro do _ao_tecla (wx.EVT_ESCAPE não existe — o
+        # bind fantasma derrubava o overlay com AttributeError e o recorte
+        # nunca capturava)
 
         self.SetFocus()
         self.ShowFullScreen(True)

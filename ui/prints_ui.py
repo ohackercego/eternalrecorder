@@ -161,6 +161,13 @@ class GerenciadorPrints:
     def _mostrar_dialogo_modo(self) -> None:
         _log.info("_mostrar_dialogo_modo: abrindo diálogo (hwnd_antes=%s)",
                   getattr(self, "_hwnd_antes", 0))
+        try:
+            return self._mostrar_dialogo_interno()
+        except Exception:
+            # exceção dentro de CallAfter DERRUBA o app sem traceback no log
+            _log.error("diálogo de modo explodiu", exc_info=True)
+
+    def _mostrar_dialogo_interno(self) -> None:
         from ui.prints_dialogo import DialogoModoCaptura
         # pai = None: com a janela principal como pai, o ShowModal DESPERTA
         # o Eternal minimizado para primeiro plano (o usuário estava em
@@ -249,11 +256,13 @@ class GerenciadorPrints:
         def cancelar():
             self._overlay = None
 
+        _log.info("recorte: criando overlay fullscreen...")
         try:
             self._overlay = OverlayRecorte(concluir, cancelar,
                                            self._falar_chave, self.tom)
-        except Exception as e:
-            _log.error("overlay falhou: %s: %s", type(e).__name__, e)
+            _log.info("recorte: overlay criado OK")
+        except Exception:
+            _log.error("overlay falhou", exc_info=True)
             self._overlay = None
 
     def _falar_chave(self, texto: str, fallback: bool = False) -> None:

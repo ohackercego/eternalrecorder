@@ -548,6 +548,19 @@ class Bandeja(wx.adv.TaskBarIcon):
 
 
 def main() -> int:
+    # ── SINGLETON: uma única instância do app ──
+    # Duas instâncias = a segunda registra os hotkeys EM VÃO (o Windows dá
+    # as teclas à primeira) e o usuário tem atalhos mudos com o app "aberto"
+    # (aconteceu duas vezes nesta sessão). Mutex do Windows resolve.
+    import ctypes
+    _mutex = ctypes.windll.kernel32.CreateMutexW(None, False,
+                                                 "EternalRecorderSingleton")
+    if ctypes.windll.kernel32.GetLastError() == 183:   # ERROR_ALREADY_EXISTS
+        import sys as _sys
+        print("Eternal Recorder já está em execução — encerrando esta cópia.")
+        # não matar a outra: apenas sair silenciosamente
+        return 0
+
     app = wx.App(False)
     janela = Janela()
     # capturas de tela: o app abre OCULTO (bandeja) — "tirar da tela atual"

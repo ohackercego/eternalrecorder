@@ -46,17 +46,16 @@ def _ler_versao() -> str:
 VERSAO = _ler_versao()
 NOME_ZIP = f"Eternal Recorder {VERSAO}.zip"
 
-# o que entra no ZIP
+# o que entra no ZIP (enxuto: código + locales + config — docs e
+# requirements NÃO vão; o usuário pediu zip limpo)
 INCLUIR = [
     "launcher.py",
     "config.ini",
     "README.md",
     "LICENSE",
-    "requirements.txt",
+    "VERSION",
     "engine",
     "ui",
-    "docs",
-    "VERSION",
 ]
 EXCLUIR_PADROES = ("__pycache__", "*.pyc", ".git", ".venv", "dist", "teste*",
                    ".venv-cx")
@@ -109,23 +108,96 @@ def garantir_runtime() -> None:
     (EMBED / "Lib" / "site-packages").mkdir(parents=True, exist_ok=True)
 
 
+def _pacotes_do_requirements() -> list[str]:
+    """Nomes raiz do requirements.txt (sem versão/comentário)."""
+    nomes = []
+    for linha in (RAIZ / "requirements.txt").read_text(encoding="utf-8").splitlines():
+        linha = linha.split("#")[0].strip()
+        if linha:
+            nomes.append(linha)
+    return nomes
+
+
 def instalar_dependencias() -> None:
     req = RAIZ / "requirements.txt"
     if not req.exists():
         log("requirements.txt ausente; pulando")
         return
     alvo = EMBED / "Lib" / "site-packages"
+    alvo.mkdir(parents=True, exist_ok=True)
     log(f"instalando dependências em {alvo}")
-    cmd = [sys.executable, "-m", "pip", "install",
-           "--target", str(alvo),
-           "--upgrade", "--no-compile",
+    # o pip do sys.executable pode apontar para outro ambiente (venv de
+    # build cujo pip resolve para o sistema) — para não depender disso,
+    # o --target manda: os pacotes CAEM no embed de qualquer forma.
+    # ── técnica à prova de mismatch de versão (o bug do 2.7.0: wheels
+    # cp312 dentro do embed 3.14): 1) pip download --python-version (baixa
+    # os wheels da versão CERTA, com o SSL do pip que roda); 2) extrai os
+    # wheels direto no site-packages do embed (wheels são zips).
+    import shutil as _sh
+    exe = EMBED / "python.exe"
+    # versão do embed:
+    vout = subprocess.run([str(exe), "--version"],
+                          capture_output=True, text=True)
+    vtxt = (vout.stdout or vout.stderr or "").strip()      # "Python 3.14.7"
+    versao = vtxt.split()[-1] if vtxt else ""
+    pymenor = ".".join(versao.split(".")[:2]) or "3.14"
+
+    pasta_wheels = RAIZ / f"_wheels{pymenor}"
+    if pasta_wheels.exists():
+        shutil.rmtree(pasta_wheels)
+    log(f"baixando wheels para Python {pymenor} (pip download)")
+    cmd = [sys.executable, "-m", "pip", "download",
+           "-d", str(pasta_wheels),
+           "--python-version", pymenor,
+           "--only-binary=:all:",
            "-r", str(req)]
     r = subprocess.run(cmd, cwd=str(RAIZ))
     if r.returncode != 0:
-        raise SystemExit("pip falhou; veja o erro acima")
+        import shutil as _sh2
+        pip_exe = _sh2.which("pip") or _sh2.which("pip3")
+        if pip_exe:
+            log(f"-m pip falhou; tentando {pip_exe}")
+            r = subprocess.run([pip_exe, "download",
+                                "-d", str(pasta_wheels),
+                                "--python-version", pymenor,
+                                "--only-binary=:all:",
+                                "-r", str(req)], cwd=str(RAIZ))
+    if r.returncode != 0:
+        raise SystemExit("pip download falhou; veja o erro acima")
 
-    # cópia do runtime: o exe precisa achar as DLLs empacotadas
-    log("dependências no lugar")
+    # extrair cada wheel no site-packages do embed
+    import zipfile as _zip
+    log(f"extraindo wheels no embed ({pymenor})")
+    for whl in sorted(pasta_wheels.glob("*.whl")):
+        with _zip.ZipFile(whl) as z:
+            z.extractall(alvo)
+    log("wheels extraídos")
+
+    # ── VERIFICAÇÃO OBRIGATÓRIA (o 2.7.0 saiu sem Pillow e ninguém viu):
+    # cada pacote do requirements tem que importar dentro do embed.
+    # nome do pacote pip ≠ nome do módulo (wxPython->wx, Pillow->PIL,
+    # accessible-output2->accessible_output2, pywin32->win32api)
+    MAPA_MODULO = {
+        "Pillow": "PIL", "wxPython": "wx", "pywin32": "win32api",
+        "accessible-output2": "accessible_output2",
+        "platform-utils": "platform_utils",
+    }
+    exe = EMBED / "python.exe"
+    reqs = _pacotes_do_requirements()
+    falhas = []
+    for pkg in reqs:
+        nome = pkg.split(">=")[0].split("==")[0].strip()
+        mod = MAPA_MODULO.get(nome, nome.replace("-", "_"))
+        checagem = subprocess.run(
+            [str(exe), "-c", f"import {mod}"],
+            capture_output=True, cwd=str(RAIZ))
+        if checagem.returncode != 0:
+            falhas.append(f"{nome} (import {mod})")
+    if falhas:
+        raise SystemExit(
+            "DEPENDÊNCIAS FALTANDO no runtime embarcado (o ZIP sairia "
+            "quebrado): " + "; ".join(falhas))
+    log(f"dependências verificadas dentro do embed: {len(reqs)} OK")
 
 
 def copiar_codigo(destino: Path) -> None:
@@ -156,19 +228,8 @@ def main() -> int:
     if not args.sem_deps:
         instalar_dependencias()
 
-    tmp = RAIZ / "_empacotar"
-    if tmp.exists():
-        shutil.rmtree(tmp)
-    copiar_codigo(tmp)
-
-    # o runtime vai junto
-    log("copiando runtime Python")
-    shutil.copytree(EMBED, tmp / "python-embed", dirs_exist_ok=True,
-                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-
-    # ── os executáveis do PyInstaller (obrigatórios no release) ──
-    # Sem eles quem baixa precisa de Python instalado. A pasta tem que ser
-    # gerada ANTES por:
+    # ── os executáveis do PyInstaller (obrigatórios) ──
+    # gerados antes por:
     #   python -m PyInstaller eternal_recorder.spec --noconfirm \
     #       --distpath dist_pyi --workpath build_pyi
     pasta_pyi = RAIZ / PASTA_PYI
@@ -183,50 +244,40 @@ def main() -> int:
             "--noconfirm --distpath dist_pyi --workpath build_pyi\n"
             "  (o release NÃO pode sair sem eles)")
 
-    # pasta portátil (onedir) — abre rápido, sem descompactar
+    DIST.mkdir(parents=True, exist_ok=True)
+
+    # ── ARTEFATO 1: o EXE único, direto no dist (vai solto no release) ──
+    exe_final = DIST / EXE_PYI_UNICO
+    shutil.copy2(exe_unico, exe_final)
+    log(f"EXE único: {exe_final.name} "
+        f"({exe_final.stat().st_size / (1024 * 1024):.0f} MB)")
+
+    # ── ARTEFATO 2: o ZIP = SÓ a pasta portátil (onedir) ──
+    # PEDIDO DO USUÁRIO: nada de python-embed, docs, launcher ou vbs dentro
+    # do ZIP — o ZIP é a pasta 'Eternal Recorder/' com o exe dela.
+    tmp = RAIZ / "_empacotar"
+    if tmp.exists():
+        shutil.rmtree(tmp)
+    destino_pasta = tmp / PASTA_PYI_FOLDER
     log(f"copiando onedir: {PASTA_PYI}/{PASTA_PYI_FOLDER}")
-    shutil.copytree(pasta_pyi / PASTA_PYI_FOLDER,
-                    tmp / "Eternal Recorder (portatil)",
+    shutil.copytree(pasta_pyi / PASTA_PYI_FOLDER, destino_pasta,
                     dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
 
-    # executável único (onefile) — um arquivo para pendrive
-    log(f"copiando onefile: {EXE_PYI_UNICO}")
-    shutil.copy2(exe_unico, tmp / EXE_PYI_UNICO)
-
-    # ── lançador ──
-    # O Python embeddable NÃO traz pythonw.exe (só python.exe) — um .bat que
-    # chamasse pythonw falharia em toda instalação. Aqui vai um VBScript que
-    # roda python.exe com a janela escondida: mesmo efeito, sem console.
-    (tmp / "Eternal Recorder.vbs").write_text(
-        'Set sh = CreateObject("WScript.Shell")\r\n'
-        'sh.CurrentDirectory = CreateObject("Scripting.FileSystemObject")'
-        '.GetParentFolderName(WScript.ScriptFullName)\r\n'
-        'sh.Run """python-embed\\python.exe"" launcher.py", 0, False\r\n',
-        encoding="utf-8")
-
-    # atalho .bat que mostra erro se algo faltar (para diagnóstico)
-    (tmp / "Eternal Recorder.bat").write_text(
-        '@echo off\r\n'
-        'cd /d "%~dp0"\r\n'
-        'start "" "python-embed\\python.exe" launcher.py\r\n',
-        encoding="utf-8")
-    log("lançadores criados (.vbs sem console, .bat com console)")
-
-    # ZIP
-    DIST.mkdir(parents=True, exist_ok=True)
     zip_path = DIST / NOME_ZIP
     if zip_path.exists():
         zip_path.unlink()
     log(f"zipando {zip_path.name}")
-    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
-        for f in tmp.rglob("*"):
+    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED,
+                         compresslevel=6) as z:
+        for f in destino_pasta.rglob("*"):
             if f.is_file():
                 z.write(f, f.relative_to(tmp))
     shutil.rmtree(tmp)
 
     tamanho = zip_path.stat().st_size / (1024 * 1024)
     log(f"PRONTO: {zip_path} ({tamanho:.0f} MB)")
+    log(f"PRONTO: {exe_final.name}")
     return 0
 
 

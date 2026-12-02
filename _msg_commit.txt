@@ -1,0 +1,16 @@
+fix(release 2.7.1): print quebrado no executavel — 3 causas erradicadas
+
+1. empacotar.py instalava deps com o pip do ambiente errado: wheels cp312
+   dentro do embed 3.14 (numpy._core/wx._core quebrados) e Pillow ausente.
+   Agora: pip download --python-version <do embed> --only-binary + extracao
+   dos wheels no embed, com VERIFICACAO OBRIGATORIA de import de cada
+   dependencia dentro do embed antes de zipar (mapa pip->modulo).
+2. eternal_recorder.spec tinha PIL no excludes (era de quando o app nao
+   usava PIL) e nao tinha PIL/mss no hiddenimports — o PyInstaller jogava
+   o Pillow fora. Corrigido.
+3. o build do PyInstaller rodava com PYTHONPATH herdado e empacotava o PIL
+   quebrado do ambiente de build (sem _imaging binario). Rebuild limpo:
+   _imaging.cp312 dentro do exe (verificado no binario).
+
+Artefatos: EXE unico (96 MB) + ZIP que agora e SO a pasta portatil onedir
+(97 MB, era 287 MB — sem python-embed/docs/launcher duplicados).

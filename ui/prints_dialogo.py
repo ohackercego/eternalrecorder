@@ -35,22 +35,25 @@ class DialogoModoCaptura(wx.Dialog):
         rotulo = wx.StaticText(self, label=t("print.printScreen"))
         s.Add(rotulo, 0, wx.ALL, 12)
 
-        # ── COMBO (dropdown) de modo — MESMO CONTROLE que o painel de
-        # gravação usa e o NVDA FALA provado (wx.Choice + EscolhaAcessivel):
-        # o modo de gravação e o alvo são wx.Choice assim.
+        # ── COMBO de modo — REPLICA A ESTRUTURA DO PAINEL DE GRAVAÇÃO que
+        # o NVDA lê provado: StaticBox com título ("Tela para Gravar" lá;
+        # "Modo de captura" aqui) + wx.Choice FILHO DO STATICBOX +
+        # EscolhaAcessivel. O nome do grupo é o que o leitor anuncia junto.
         from ui import accessible as a11y
-        rotulo_modo = a11y.rotulo(self, lambda: t("print.printMode"))
-        s.Add(rotulo_modo, 0, wx.LEFT | wx.RIGHT, 16)
+        caixa_modo = wx.StaticBox(self, -1, t("print.printMode"))
+        box_modo = wx.StaticBoxSizer(caixa_modo, wx.VERTICAL)
         self.combo_modo = wx.Choice(
-            self, choices=[t("print.printFullScreen"),
-                           t("print.printWindow"),
-                           t("print.printRegion")])
+            caixa_modo,
+            choices=[t("print.printFullScreen"),
+                     t("print.printWindow"),
+                     t("print.printRegion")])
         # pré-selecionar o modo salvo (se houver); senão, tela inteira
         indice = {"tela": 0, "janela": 1, "recorte": 2}.get(modo_salvo, 0)
         self.combo_modo.SetSelection(indice)
         a11y.aplicar(self.combo_modo, a11y.EscolhaAcessivel(
             self.combo_modo, t("print.printMode")))
-        s.Add(self.combo_modo, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 16)
+        box_modo.Add(self.combo_modo, 0, wx.EXPAND | wx.ALL, 8)
+        s.Add(box_modo, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
 
         self.chk_sempre = a11y.caixa(
             self, lambda: self._t_chave("printAlways"), valor=True)

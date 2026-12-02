@@ -219,7 +219,12 @@ class GerenciadorPrintsV2:
                 alvo = hwnd or _u32.GetForegroundWindow()
                 if not alvo:
                     raise RuntimeError("nenhuma janela em primeiro plano")
+                # SEMPRE a janela TOP-LEVEL (a inteira), nunca um child:
+                raiz = _u32.GetAncestor(alvo, 2)  # GA_ROOT
+                if raiz:
+                    alvo = raiz
                 titulo = self._titulo_janela(alvo)
+                _log.info("janela alvo: '%s' (hwnd %s)", titulo, alvo)
                 img = capturar_janela(alvo)
                 caminho = salvar(img)
                 self._tocar("salvo")

@@ -133,42 +133,45 @@ class DialogoCaptura(wx.Dialog):
 
         s = wx.BoxSizer(wx.VERTICAL)
 
-        # StaticBox + wx.Choice — a estrutura que o NVDA lê (provado)
-        caixa = wx.StaticBox(self, -1, t("print.printMode"))
-        box = wx.StaticBoxSizer(caixa, wx.VERTICAL)
+        # 3 BOTÕES GRANDES (um por modo) — botão wx é ROLE_SYSTEM_PUSHBUTTON
+        # nativo do Windows: o ÚNICO controle que todos os leitores falam sem
+        # exceção (o combo/choice foi mudo para este usuário em toda tentativa)
         from ui import accessible as a11y
-        self.combo = wx.Choice(
-            caixa,
-            choices=[t("print.printFullScreen"),
-                     t("print.printWindow"),
-                     t("print.printRegion")])
-        self.combo.SetSelection(
-            {"tela": 0, "janela": 1, "recorte": 2}.get(modo_salvo, 0))
-        a11y.aplicar(self.combo, a11y.EscolhaAcessivel(
-            self.combo, t("print.printMode")))
-        box.Add(self.combo, 0, wx.EXPAND | wx.ALL, 8)
-        s.Add(box, 0, wx.EXPAND | wx.ALL, 12)
+        titulo = a11y.rotulo(self, lambda: t("print.printScreen"))
+        s.Add(titulo, 0, wx.ALL, 12)
+
+        # o modo salvo fica em destaque (última escolha do usuário)
+        ordem = ["tela", "janela", "recorte"]
+        if modo_salvo in ordem:
+            ordem.remove(modo_salvo)
+            ordem.insert(0, modo_salvo)
+        rotulos = {"tela": t("print.printFullScreen"),
+                   "janela": t("print.printWindow"),
+                   "recorte": t("print.printRegion")}
+        self._btns = []
+        for modo in ordem:
+            btn = a11y.botao(self, (lambda m=modo: rotulos[m]),
+                             lambda e, m=modo: self._escolher(m))
+            self._btns.append(btn)
+            s.Add(btn, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         self.chk_sempre = a11y.caixa(
             self, lambda: self._k("printAlways"), valor=True)
-        s.Add(self.chk_sempre, 0, wx.ALL, 12)
+        s.Add(self.chk_sempre, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
 
         linha = wx.BoxSizer(wx.HORIZONTAL)
-        self.btn_capturar = a11y.botao(
-            self, lambda: self._k("printCaptureNow"), self._capturar)
-        self.btn_capturar.SetDefault()
         btn_cancelar = a11y.botao(
             self, lambda: self._k("screenshotCancelled"),
             lambda e: self._cancelar())
-        linha.Add(self.btn_capturar, 0, wx.RIGHT, 8)
         linha.Add(btn_cancelar, 0)
-        s.Add(linha, 0, wx.ALIGN_CENTER | wx.ALL, 10)
+        s.Add(linha, 0, wx.ALIGN_CENTER | wx.BOTTOM, 10)
 
         self.SetSizerAndFit(s)
-        self.btn_capturar.SetFocus()
+        # foco inicial no PRIMEIRO botão de modo (botão wx fala sempre)
+        self._btns[0].SetFocus()
         self.Bind(wx.EVT_CHAR_HOOK, self._tecla)
 
-        # anúncio programático (a fala do app cobre o que o MSAA cala)
+        # anúncio programático (fala do app cobre o que o MSAA cala)
         wx.CallAfter(self._anunciar)
 
     def _k(self, chave: str) -> str:
@@ -181,22 +184,21 @@ class DialogoCaptura(wx.Dialog):
 
     def _anunciar(self) -> None:
         try:
-            modo = self.combo.GetStringSelection()
-            self.falar(f"{self._k('printMode')}: {modo}", interrupt=True)
+            self.falar(f"{self._k('printMode')}: "
+                       f"{self._btns[0].GetLabel()}", interrupt=True)
         except Exception:
             pass
 
-    def _modo(self) -> str:
-        return ("tela", "janela", "recorte")[
-            max(0, self.combo.GetSelection())]
-
-    def _capturar(self, evt=None):
-        modo = self._modo()
-        if self.chk_sempre.GetValue():
-            # o gerenciador grava o modo padrão (setado pelo caller)
-            if hasattr(self, "_ao_salvar_modo"):
-                self._ao_salvar_modo(modo)
+    def _escolher(self, modo: str) -> None:
+        """O botão do modo foi apertado: salvar padrão se marcado, fechar e
+        capturar (a captura roda fora do diálogo — não captura ele mesmo)."""
+        if self.chk_sempre.GetValue() and hasattr(self, "_ao_salvar_modo"):
+            self._ao_salvar_modo(modo)
+        acao = {"tela": self._ao_capturar_tela,
+                "janela": self._ao_capturar_janela,
+                "recorte": self._ao_capturar_recorte}[modo]
         self.EndModal(wx.ID_OK)
+        wx.CallAfter(acao)
 
     def _cancelar(self):
         self.falar(self._k("screenshotCancelled"), interrupt=True)
@@ -278,6 +280,9 @@ class GerenciadorPrintsV2:
             dlg = DialogoCaptura(self._t, self.falar,
                                  modo_salvo=self._modo_padrao())
             dlg._ao_salvar_modo = self._salvar_modo_padrao
+            dlg._ao_capturar_tela = self.capturar_tela
+            dlg._ao_capturar_janela = self.capturar_janela
+            dlg._ao_capturar_recorte = self.capturar_tela
             # trazer para a frente (atalho vindo de outro app): Alt fantasma
             try:
                 u32 = ctypes.windll.user32
@@ -288,13 +293,8 @@ class GerenciadorPrintsV2:
                 pass
             dlg.ShowModal()
             dlg.Destroy()
-            # capturar DEPOIS do diálogo fechado (não capturar o diálogo)
-            modo = self._modo_padrao()
-            acao = {"tela": self.capturar_tela,
-                    "janela": self.capturar_janela,
-                    "recorte": self.capturar_tela}.get(
-                modo, self.capturar_tela)
-            wx.CallAfter(acao)
+            # a captura JÁ FOI disparada pelo botão do modo (_escolher ->
+            # wx.CallAfter(acao)): nada aqui, senão capturaria duas vezes
         except Exception:
             _log.error("diálogo explodiu", exc_info=True)
 

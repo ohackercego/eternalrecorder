@@ -180,12 +180,20 @@ class GerenciadorPrintsV2:
 
     def capturar_tela(self) -> None:
         import threading
+        import time as _t
 
         def trabalho():
             try:
+                _m0 = _t.time()
                 self._tocar("inicio")
+                _m1 = _t.time()
+                _log.info("perf tela: tom=%.2fs", _m1 - _m0)
                 img = capturar_tela(0)
+                _m2 = _t.time()
+                _log.info("perf tela: captura=%.2fs", _m2 - _m1)
                 caminho = salvar(img)
+                _m3 = _t.time()
+                _log.info("perf tela: salvar=%.2fs", _m3 - _m2)
                 self._tocar("salvo")
                 self.falar(f"{self._t('screenshotSaved')}: {caminho}",
                            interrupt=True)
@@ -201,10 +209,13 @@ class GerenciadorPrintsV2:
         """Janela FOCADA no momento do atalho (ou a hwnd passada pelo
         seletor). O app está na bandeja, o foreground é a janela do usuário."""
         import threading
+        import time as _t
 
         def trabalho():
             try:
+                _m0 = _t.time()
                 self._tocar("inicio")
+                _log.info("perf janela: tom=%.2fs", _t.time() - _m0)
                 alvo = hwnd or _u32.GetForegroundWindow()
                 if not alvo:
                     raise RuntimeError("nenhuma janela em primeiro plano")

@@ -23,7 +23,8 @@ numpy>=1.24               # buffers de áudio
 av>=12.0                  # PyAV: remux/transcodificação no stop
 
 # --- capturas de tela (print)
-Pillow>=10.0              # salvar PNG/JPG das capturas (tela/janela/recorte)
+Pillow
+mss>=10.0              # salvar PNG/JPG das capturas (tela/janela/recorte)
 
 # Sem pywin32: a API do Windows é chamada por ctypes puro (monitores, janelas,
 # PID -> executável). Uma dependência menos para o ZIP carregar.

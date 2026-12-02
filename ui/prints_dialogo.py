@@ -74,9 +74,26 @@ class DialogoModoCaptura(wx.Dialog):
         self.SetSizerAndFit(s)
         self.combo_modo.SetFocus()
 
+        # ── ANÚNCIO POR accessible-output2 (o pedido do usuário) ──
+        # o MSAA do wx.Choice não entrega nome+seleção ao leitor; a fala
+        # PROGRAMÁTICA (a mesma Speech do app, que usa accessible-output2)
+        # cobre o que a árvore não entrega: ao abrir e a cada troca.
+        self._anunciar_estado()
+        self.combo_modo.Bind(wx.EVT_CHOICE,
+                             lambda e: self._anunciar_estado())
+
         # SEM binds de ação no combobox: trocar é só escolha — a ação
         # é SÓ no botão Capturar agora (o erro do radio era este bind)
         self.Bind(wx.EVT_CHAR_HOOK, self._char_hook)
+
+    def _anunciar_estado(self) -> None:
+        """Fala 'Modo de captura: <item>' pela accessible-output2."""
+        try:
+            self.falar(f"{self._t_chave('printMode')}: "
+                       f"{self.combo_modo.GetStringSelection()}",
+                       interrupt=True)
+        except Exception:
+            pass
 
     def _t_chave(self, chave: str) -> str:
         from ui.i18n import t

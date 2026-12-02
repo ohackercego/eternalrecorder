@@ -145,24 +145,31 @@ class DialogoCaptura(wx.Dialog):
         if modo_salvo in ordem:
             ordem.remove(modo_salvo)
             ordem.insert(0, modo_salvo)
-        rotulos = {"tela": t("print.printFullScreen"),
-                   "janela": t("print.printWindow"),
-                   "recorte": t("print.printRegion")}
+        self.rotulos = {"tela": t("print.printFullScreen"),
+                        "janela": t("print.printWindow"),
+                        "recorte": t("print.printRegion")}
+        rotulos = self.rotulos
         self._btns = []
         for modo in ordem:
-            btn = a11y.botao(self, (lambda m=modo: rotulos[m]),
-                             lambda e, m=modo: self._escolher(m))
+            # BOTÃO com label nativo + ANÚNCIO POR FALA no foco: o MSAA/UIA
+            # do wx.Button Phoenix chegou a expor accName None nesta máquina
+            # (devInfo do usuário: role BUTTON, accName None). Em vez de
+            # brigar com o leitor, o botão FALA o próprio rótulo quando
+            # recebe foco (accessible-output2) — o usuário sempre ouve.
+            btn = wx.Button(self, label=rotulos[modo])
+            btn.Bind(wx.EVT_BUTTON, lambda e, m=modo: self._escolher(m))
+            btn.Bind(wx.EVT_SET_FOCUS,
+                     lambda e, m=modo: self._anunciar_rotulo(m))
             self._btns.append(btn)
             s.Add(btn, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
-        self.chk_sempre = a11y.caixa(
-            self, lambda: self._k("printAlways"), valor=True)
+        self.chk_sempre = wx.CheckBox(self, label=self._k("printAlways"))
+        self.chk_sempre.SetValue(True)
         s.Add(self.chk_sempre, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
 
         linha = wx.BoxSizer(wx.HORIZONTAL)
-        btn_cancelar = a11y.botao(
-            self, lambda: self._k("screenshotCancelled"),
-            lambda e: self._cancelar())
+        btn_cancelar = wx.Button(self, label=self._k("screenshotCancelled"))
+        btn_cancelar.Bind(wx.EVT_BUTTON, lambda e: self._cancelar())
         linha.Add(btn_cancelar, 0)
         s.Add(linha, 0, wx.ALIGN_CENTER | wx.BOTTOM, 10)
 
@@ -182,9 +189,17 @@ class DialogoCaptura(wx.Dialog):
         except Exception:
             return chave
 
+    def _anunciar_rotulo(self, modo: str) -> None:
+        """Fala o rótulo do botão focado (accessible-output2)."""
+        try:
+            self.falar(f"{t('print.printMode')}: "
+                       f"{self.rotulos[modo]}", interrupt=True)
+        except Exception:
+            pass
+
     def _anunciar(self) -> None:
         try:
-            self.falar(f"{self._k('printMode')}: "
+            self.falar(f"{self._k('printScreen')}: "
                        f"{self._btns[0].GetLabel()}", interrupt=True)
         except Exception:
             pass

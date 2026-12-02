@@ -175,20 +175,22 @@ class GerenciadorPrints:
         # janela própria, sem arrastar o pai.
         dlg = DialogoModoCaptura(None, self, self._t, self.falar,
                                  modo_salvo=self._modo_padrao())
-        # TRAZER PARA A FRENTE COM FOCO: o atalho foi apertado FORA do app —
-        # um diálogo sem foco é invisível para o usuário cego (o leitor fica
-        # no app antigo e nada anuncia). Aqui o SetForegroundWindow é
-        # LEGÍTIMO: o usuário PEDIU o diálogo com a tecla.
+        # TRAZER PARA A FRENTE COM FOCO: pelo ATALHO (app oculto), o
+        # SetForegroundWindow direto FALHA (regra do Windows: processo que
+        # não é primeiro plano não pode assumir) — o diálogo abre ATRÁS e o
+        # leitor não anuncia nada (relato: "só fala quando o app aparece").
+        # Técnica canônica: ALT fantasma libera o direito de primeiro plano,
+        # aí o SetForegroundWindow funciona.
         try:
-            dlg.Raise()
-            dlg.SetFocus()
             u32 = ctypes.windll.user32
-            hwnd = int(dlg.GetHandle() or 0)
-            if hwnd:
-                u32.SetForegroundWindow(hwnd)
+            u32.keybd_event(0x12, 0, 0, 0)          # ALT down (fantasma)
+            u32.SetForegroundWindow(int(dlg.GetHandle() or 0))
+            u32.keybd_event(0x12, 0, 2, 0)          # ALT up
         except Exception as e:
             _log.warning("foco do diálogo falhou: %s: %s",
                          type(e).__name__, e)
+        # foco INTERNO no combo (o leitor anuncia o controle focado)
+        dlg.combo_modo.SetFocus()
         dlg.ShowModal()
         dlg.Destroy()
 

@@ -21,3 +21,7 @@ config.ini
 dist_pyi/
 build_pyi/
 .venv-pyinstaller/
+.venv-cx/
+_wheels3.14/
+_wheels314/
+release_*/

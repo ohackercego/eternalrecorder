@@ -605,16 +605,19 @@ class Motor:
             except Exception as e:
                 _log.error("mute inicial falhou em %s: %s", nome, e)
 
-        # posição/escala: câmera sobreposta vai no canto, pequena
+        # posição/escala: câmera sobreposta vai no canto, pequena;
+        # fonte principal ajusta-se ao canvas sem cortar
         if desc.get("sobreposta") and item is not None:
             self._posicionar_sobreposta(item, desc)
-        if desc.get("escala") and item is not None:
+        elif desc.get("escala") and item is not None:
             try:
                 tr = item.get_transform()
                 tr.scale = tuple(desc["escala"])
                 item.set_transform(tr)
             except Exception:
                 pass
+        elif kind in (FONTE_MONITOR, FONTE_JANELA, FONTE_CAMERA) and item is not None:
+            self._ajustar_item_ao_canvas(item)
         return item
 
     def _taxa_audio_nativa(self) -> int:
@@ -883,6 +886,20 @@ class Motor:
         except Exception:
             pass
         return getattr(self, "_canvas", (1920, 1080))
+
+    def _ajustar_item_ao_canvas(self, item) -> None:
+        """Ajusta o item de vídeo principal ao tamanho do canvas (OBS_BOUNDS_SCALE_INNER)."""
+        try:
+            cw, ch = self._dimensoes_canvas()
+            if not cw or not ch:
+                return
+            tr = item.get_transform()
+            tr.bounds_type = 2        # OBS_BOUNDS_SCALE_INNER
+            tr.bounds_alignment = 0   # OBS_ALIGN_CENTER
+            tr.bounds = (float(cw), float(ch))
+            item.set_transform(tr)
+        except Exception as e:
+            logger("motor").warning("ajustar_item_ao_canvas falhou: %s", e)
 
     def _posicionar_sobreposta(self, item, desc: dict) -> None:
         """Põe a webcam no canto pedido, com o tamanho pedido.

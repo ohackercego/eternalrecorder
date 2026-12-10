@@ -244,6 +244,22 @@ def main() -> int:
             "--noconfirm --distpath dist_pyi --workpath build_pyi\n"
             "  (o release NÃO pode sair sem eles)")
 
+    # ── dependências que o PyInstaller PULA EM SILÊNCIO quando não estão
+    #    instaladas no ambiente do build: o hiddenimport é ignorado e o
+    #    exe sobe sem o pacote. Foi assim que a 2.8.0 saiu com print de
+    #    tela inteira morto (ModuleNotFoundError: No module named 'mss').
+    #    Se faltar aqui, o release não pode sair.
+    _interna = pasta_pyi / PASTA_PYI_FOLDER / "_internal"
+    obrigatorios = {"mss": _interna / "mss", "PIL": _interna / "PIL"}
+    perdidos = [nome for nome, pasta in obrigatorios.items()
+                if not pasta.exists()]
+    if perdidos:
+        raise SystemExit(
+            "O build do PyInstaller saiu SEM: " + ", ".join(perdidos) + "\n"
+            "  instale no ambiente do build e gere de novo:\n"
+            "    python -m pip install " + " ".join(perdidos) + "\n"
+            "  (sem isso a captura de tela quebra no executável)")
+
     DIST.mkdir(parents=True, exist_ok=True)
 
     # ── ARTEFATO 1: o EXE único, direto no dist (vai solto no release) ──

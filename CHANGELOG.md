@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.8.1 — print de tela inteira no executável (mss ausente no build)
+
+**Sintoma**: atalho de tela inteira falava "Falha na captura" e nada era salvo.
+**Prova** (`%LOCALAPPDATA%\EternalRecorder\logs\er-2026-12-10.log`, 12:19:27):
+`ui.prints_v2: captura tela` → `ModuleNotFoundError: No module named 'mss'`.
+
+**Causa**: a 2.8.0 trocou a captura para o `mss`, mas o pacote não entrou no
+build congelado — o PyInstaller ignora `hiddenimports` que não estão
+instalados no ambiente do build, sem avisar. O `_internal` da 2.8.0 não tem
+a pasta `mss`.
+
+**Correções**:
+- `ui/prints_v2.py`: `capturar_tela` cai para `PIL.ImageGrab` (já embutido no
+  pacote) quando o `mss` não existe — a captura de tela inteira nunca mais
+  fica sem implementação; o handle do mss agora fecha (context manager).
+- `scripts/empacotar.py`: o release ABORTA se `_internal/mss` ou `_internal/PIL`
+  não existirem, com a instrução de instalar e regerar.
+
 ## 2.6.0 — fim do preto inicial e do congelamento na captura
 
 Dois bugs medidos frame a frame e corrigidos no motor de captura

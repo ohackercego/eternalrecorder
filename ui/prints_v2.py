@@ -48,16 +48,29 @@ _u32 = ctypes.WinDLL("user32", use_last_error=True)
 
 # ═════════════════════════════════════════════ captura (bibliotecas)
 def capturar_tela(mon: int = 0):
-    """Tela inteira do monitor N via mss (rápido, DPI-correct)."""
-    import mss
-    import mss.tools
-    mons = mss.mss().monitors        # [0] = virtual, [1..] = monitores
-    idx = min(max(mon + 1, 1), len(mons) - 1)
-    m = mons[idx]
-    with mss.mss() as sct:
-        shot = sct.grab(m)
-        from PIL import Image
-        return Image.frombytes("RGB", shot.size, shot.bgra, "raw", "BGRX")
+    """Tela inteira do monitor N.
+
+    `mss` é o caminho rápido (DPI-correct), mas ele é um pacote EXTERNO:
+    se o build congelado sair sem ele (foi o que aconteceu na 2.8.0 —
+    `ModuleNotFoundError: No module named 'mss'` no log), a captura de
+    tela inteira morria com "Falha na captura". O fallback `ImageGrab`
+    do Pillow é nativo do pacote que já vai junto, então a função nunca
+    fica sem implementação.
+    """
+    try:
+        import mss
+        import mss.tools
+        with mss.mss() as sct:            # fecha o handle do Windows
+            mons = sct.monitors           # [0] = virtual, [1..] = monitores
+            idx = min(max(mon + 1, 1), len(mons) - 1)
+            shot = sct.grab(mons[idx])
+            from PIL import Image
+            return Image.frombytes("RGB", shot.size, shot.bgra, "raw", "BGRX")
+    except Exception as e:
+        _log.warning("mss indisponível (%s) — caindo para ImageGrab", e)
+        from PIL import ImageGrab
+        # mon 0 = monitor principal; outro índice = área virtual inteira
+        return ImageGrab.grab(all_screens=mon != 0)
 
 
 def capturar_janela(hwnd: int):

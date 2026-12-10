@@ -248,11 +248,26 @@ def main() -> int:
     #    instaladas no ambiente do build: o hiddenimport é ignorado e o
     #    exe sobe sem o pacote. Foi assim que a 2.8.0 saiu com print de
     #    tela inteira morto (ModuleNotFoundError: No module named 'mss').
-    #    Se faltar aqui, o release não pode sair.
+    #    Pacote Python puro NÃO vira pasta em `_internal` (entra no PYZ
+    #    dentro do exe), então a prova é o TOC do build.
     _interna = pasta_pyi / PASTA_PYI_FOLDER / "_internal"
-    obrigatorios = {"mss": _interna / "mss", "PIL": _interna / "PIL"}
-    perdidos = [nome for nome, pasta in obrigatorios.items()
-                if not pasta.exists()]
+
+    def _empacotado(nome: str) -> bool:
+        if (pasta_pyi / PASTA_PYI_FOLDER / "_internal" / nome).exists():
+            return True
+        for toc in (RAIZ / "build_pyi").glob("*/Analysis-*.toc"):
+            try:
+                if f"'{nome}'" in toc.read_text(encoding="utf-8",
+                                                 errors="ignore"):
+                    return True
+            except OSError:
+                pass
+        return False
+
+    perdidos = [nome for nome in ("mss", "PIL") if not _empacotado(nome)]
+    # 81 MB de libobs/ffmpeg: se faltarem, o app abre mas NÃO grava
+    if not (_interna / "pylibobs" / "_libs").is_dir():
+        perdidos.append("pylibobs/_libs")
     if perdidos:
         raise SystemExit(
             "O build do PyInstaller saiu SEM: " + ", ".join(perdidos) + "\n"

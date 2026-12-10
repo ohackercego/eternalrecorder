@@ -59,14 +59,20 @@ for arquivo in ("VERSION", "README.md", "LICENSE", "CHANGELOG.md"):
 
 # DLLs do pylibobs: 81 MB, 27 arquivos (libobs-*, avcodec, avformat, x264...).
 # O `_libs` nao e package normal, entao o hook nao o pega sozinho.
-_dlls_origem = RAIZ / ".venv-pyinstaller" / "Lib" / "site-packages" / "pylibobs" / "_libs"
+# A pasta vem do pylibobs INSTALADO (antes era um caminho fixo de venv do
+# projeto: quando o build rodava com outro Python, `_libs` sumia do pacote
+# e o exe subia sem os 81 MB de libobs/ffmpeg — gravacao morta).
+import pylibobs  # noqa: E402  (so para localizar o pacote do build)
+
+_pkg_pylibobs = Path(pylibobs.__file__).resolve().parent
+_dlls_origem = _pkg_pylibobs / "_libs"
 binaries = []
 if _dlls_origem.is_dir():
     for p in _dlls_origem.rglob("*"):
         if p.is_file():
             # mantem a arvore `_libs/windows/x86_64/...` do lado do exe, que e
             # onde o pylibobs procura em runtime
-            rel = p.relative_to(RAIZ / ".venv-pyinstaller" / "Lib" / "site-packages" / "pylibobs")
+            rel = p.relative_to(_pkg_pylibobs)
             binaries.append((str(p), str(Path("pylibobs") / rel.parent)))
 
 # PortAudio: sem esta DLL os bipes de ui/tones.py morrem em silencio
